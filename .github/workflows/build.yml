@@ -50,6 +50,8 @@ jobs:
           CONFIG_TARGET_DEVICE_ipq40xx_generic_DEVICE_linksys_whw03v2=y
           CONFIG_TARGET_PROFILE="DEVICE_linksys_whw03v2"
           CONFIG_TARGET_ROOTFS_SQUASHFS=y
+          CONFIG_PACKAGE_ath10k-firmware-qca9888-ct=y
+          CONFIG_PACKAGE_ath10k-board-qca9888=y
           CONFIG_PACKAGE_luci=y
           CONFIG_LUCI_LANG_zh_Hans=y
           CONFIG_PACKAGE_luci-app-turboacc=y
