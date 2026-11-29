@@ -1,0 +1,22 @@
+name: Port Reachability Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'host:port'
+        required: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Curl target
+        run: |
+          echo "Testing ${{ inputs.target }}"
+          if curl -v --connect-timeout 10 --max-time 15 "http://${{ inputs.target }}/"; then
+            echo "PORT_OPEN"
+          else
+            echo "PORT_CLOSED"
+            exit 1
+          fi
