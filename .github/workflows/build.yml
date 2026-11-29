@@ -35,6 +35,12 @@ jobs:
           curl -sSL https://raw.githubusercontent.com/mufeng05/turboacc/main/add_turboacc.sh -o /tmp/add_turboacc.sh
           bash /tmp/add_turboacc.sh
 
+      - name: Update and install feeds
+        run: |
+          cd openwrt
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
       - name: Configure firmware
         run: |
           cd openwrt
@@ -67,7 +73,11 @@ jobs:
           CONFIG_PACKAGE_luci-i18n-turboacc-zh-cn=y
           EOF
           make defconfig
-          grep -E 'CONFIG_TARGET_PROFILE|CONFIG_PACKAGE_(luci-app-turboacc|luci-app-upnp|miniupnpd-nftables|kmod-tcp-bbr|kmod-nft-fullcone|irqbalance)=y' .config
+          sed -i 's/^CONFIG_TARGET_PROFILE=.*/CONFIG_TARGET_PROFILE="DEVICE_linksys_whw03v2"/' .config
+          sed -i 's/^CONFIG_TARGET_ipq40xx_generic_DEVICE_8dev_habanero-dvk=y/# CONFIG_TARGET_ipq40xx_generic_DEVICE_8dev_habanero-dvk is not set/' .config
+          sed -i 's/^# CONFIG_TARGET_ipq40xx_generic_DEVICE_linksys_whw03v2 is not set/CONFIG_TARGET_ipq40xx_generic_DEVICE_linksys_whw03v2=y/' .config
+          make defconfig
+          grep -E 'CONFIG_TARGET_PROFILE|CONFIG_TARGET_ipq40xx_generic_DEVICE_linksys_whw03v2|CONFIG_PACKAGE_(luci-app-turboacc|luci-app-upnp|miniupnpd-nftables|kmod-tcp-bbr|kmod-nft-fullcone|irqbalance)=y' .config
 
       - name: Download sources
         run: cd openwrt && make -j$(nproc) download
@@ -82,11 +92,15 @@ jobs:
         if: failure()
         run: tail -200 /tmp/build.log || true
 
+      - name: Verify WHW03 V2 image exists
+        run: |
+          ls -l openwrt/bin/targets/ipq40xx/generic/*linksys_whw03v2*sysupgrade.bin
+
       - name: Upload firmware artifact
         uses: actions/upload-artifact@v4
         with:
           name: whw03v2-fullcone-firmware
           path: |
-            openwrt/bin/targets/ipq40xx/generic/*sysupgrade.bin
+            openwrt/bin/targets/ipq40xx/generic/*linksys_whw03v2*sysupgrade.bin
             openwrt/bin/targets/ipq40xx/generic/sha256sums
           if-no-files-found: error
